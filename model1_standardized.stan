@@ -1,0 +1,116 @@
+data {
+  // Number of observations and learners
+  int<lower=1> N;
+  int<lower=1> J;
+
+  // Learner index and linguistic relatedness
+  array[N] int<lower=1, upper=J> subj;
+  array[N] int<lower=0, upper=1> relatedness;
+
+  // Standardized practice can take negative values
+  vector[N] practice;
+
+  // Retention interval in days
+  vector<lower=0>[N] time;
+
+  // Observed recall outcomes
+  array[N] int<lower=1> trials;
+  array[N] int<lower=0> correct;
+
+  // Switch for prior predictive simulation
+  int<lower=0, upper=1> onlyprior;
+}
+
+parameters {
+  // Population-level half-life parameters
+  real alpha_h;
+  real beta_h;
+
+  // Population-level initial memory strength parameters
+  real alpha_b;
+  real beta_b;
+
+  // Standard deviations of learner-level effects
+  real<lower=0> sigma_h;
+  real<lower=0> sigma_b;
+
+  // Standardized learner-level effects
+  vector[J] z_h;
+  vector[J] z_b;
+}
+
+transformed parameters {
+  // Non-centered learner-level random effects
+  vector[J] u_h = sigma_h * z_h;
+  vector[J] u_b = sigma_b * z_b;
+
+  // Initial memory strength, half-life and recall probability
+  vector<lower=0, upper=1>[N] b;
+  vector<lower=0>[N] h;
+  vector<lower=0, upper=1>[N] R;
+
+  for (n in 1:N) {
+
+    // Initial memory strength depends on relatedness
+    // and learner-level variation
+    b[n] = inv_logit(alpha_b +
+                     beta_b * relatedness[n] +
+                     u_b[subj[n]]);
+
+    // Half-life depends on standardized practice
+    // and learner-level variation
+    h[n] = pow(2, alpha_h +
+                  beta_h * practice[n] +
+                  u_h[subj[n]]);
+
+    // Calculate recall probability
+    R[n] = b[n] * pow(2, -time[n] / h[n]);
+  }
+}
+
+model {
+  // Prior for the half-life intercept
+  target += normal_lpdf(alpha_h | -0.5, 2);
+
+  // Prior for the practice effect
+  target += normal_lpdf(beta_h | 0.5, 1);
+
+  // Prior for the initial memory strength intercept
+  target += normal_lpdf(alpha_b | 3, 1);
+
+  // Prior for the relatedness effect
+  target += normal_lpdf(beta_b | 0, 0.5);
+
+  // Half-normal priors for learner-level standard deviations
+  target += normal_lpdf(sigma_h | 0, 1)
+            - normal_lccdf(0 | 0, 1);
+
+  target += normal_lpdf(sigma_b | 0, 1)
+            - normal_lccdf(0 | 0, 1);
+
+  // Standard normal priors for standardized learner effects
+  target += normal_lpdf(z_h | 0, 1);
+  target += normal_lpdf(z_b | 0, 1);
+
+  // Binomial likelihood
+  if (!onlyprior) {
+    target += binomial_lpmf(correct | trials, R);
+  }
+}
+
+generated quantities {
+  // Generate posterior predictive observations
+  array[N] int correct_pred;
+
+  // Store pointwise log-likelihood for cross-validation
+  vector[N] log_lik;
+
+  for (n in 1:N) {
+
+    // Simulate recall outcomes
+    correct_pred[n] = binomial_rng(trials[n], R[n]);
+
+    // Calculate pointwise log-likelihood
+    log_lik[n] = binomial_lpmf(correct[n] | trials[n], R[n]);
+  }
+}
