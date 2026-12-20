@@ -1,0 +1,12 @@
+adapt_delta = 0.99, max_treedepth = 12, warmup = 1000, sampling = 1000, chains = 4
+$num_divergent
+[1] 0 0 0 0
+
+$num_max_treedepth
+[1] 0 0 0 0
+
+$ebfmi
+[1] 0.7795886 0.8166385 0.7367046 0.7965131
+
+max Rhat (all parameters): 1.009
+min ESS bulk: 951 | min ESS tail: 1466
