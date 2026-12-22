@@ -13,11 +13,11 @@ Files needed from GitHub (should put them in the same Google Drive folder for wh
 ```
 bmpc_project_code.Rmd                      all the code
 df_50.csv                                  dataset
-model1_standardized.stan                   Model 1: relatedness acts on initial memory strength b
-model2_standardized.stan                   Model 2: relatedness acts on the half-life h
-model1_sensitivity.stan                    same models with the prior SDs as data (step 5)
+model1_standardized.stan                   
+model2_standardized.stan                   
+model1_sensitivity.stan                    
 model2_sensitivity.stan
-fit_model1_standardized_final.rds          final fits on the real data (steps 6 to 8)
+fit_model1_standardized_final.rds          
 fit_model2_standardized_final.rds
 ```
 Packages used:  `dplyr`, `tidyr`, `ggplot2`, `ggnewscale`, `bayesplot`, `posterior`, `loo`, `logspline`,
