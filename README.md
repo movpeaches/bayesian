@@ -10,15 +10,15 @@ To run it:
 2. Open `bmpc_project_code.Rmd` from inside that folder and knit it. The Rmd loads the saved fits, so it does not refit anything. The code that produced them is in the Rmd, commented out.
 
 Files needed from GitHub (should put them in the same Google Drive folder for when running the code):
-```
-bmpc_project_code.Rmd                      all the code
-df_50.csv                                  dataset
-model1_standardized.stan                   
-model2_standardized.stan                   
-model1_sensitivity.stan                    
-model2_sensitivity.stan
-fit_model1_standardized_final.rds          
-fit_model2_standardized_final.rds
-```
+
+'bmpc_project_code.Rmd'                     
+'df_50.csv'                                  
+'model1_standardized.stan'                   
+'model2_standardized.stan'                   
+'model1_sensitivity.stan'                   
+'model2_sensitivity.stan'
+'fit_model1_standardized_final.rds'          
+'fit_model2_standardized_final.rds'
+
 Packages used:  `dplyr`, `tidyr`, `ggplot2`, `ggnewscale`, `bayesplot`, `posterior`, `loo`, `logspline`,
 `fabricatr`, `cmdstanr` (with CmdStan) and `bcogsci`.
